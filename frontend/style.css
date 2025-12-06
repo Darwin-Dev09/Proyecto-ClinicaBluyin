@@ -1,0 +1,321 @@
+:root{
+  --primary: #1d3f8d;
+  --accent: #6cc070;
+  --muted: #f1f3f5;
+  --error: #dc3545;
+  --error-light: #fff5f5;
+}
+
+body{ 
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; 
+  background: var(--muted); 
+}
+
+.header-title{ 
+  color: var(--primary); 
+  font-weight:600; 
+  letter-spacing:.4px; 
+}
+
+.card-elev{ 
+  box-shadow:0 6px 20px rgba(16,24,40,.06); 
+  border-radius:12px; 
+}
+
+.nav-tabs .nav-link{ 
+  border-radius: 20px; 
+  margin-right:8px; 
+  padding:10px 18px; 
+  color:#222; 
+  background:transparent;
+  transition: all 0.2s;
+}
+
+.nav-tabs .nav-link:hover{
+  background: #f0f0f0;
+}
+
+.nav-tabs .nav-link.active{ 
+  background: #fff; 
+  border: none; 
+  box-shadow: 0 2px 6px rgba(16,24,40,.04); 
+}
+
+.tab-pill{ 
+  background:#f3f4f6; 
+  border-radius:999px; 
+  padding:6px; 
+  display:flex; 
+  gap:6px; 
+  align-items:center; 
+}
+
+.form-control, .form-select{ 
+  border-radius:8px; 
+  background:#f6f7f9; 
+  border: 2px solid transparent; 
+  height:42px;
+  transition: all 0.2s;
+}
+
+.form-control:focus, .form-select:focus{ 
+  background:#fff; 
+  border-color: var(--primary); 
+  box-shadow: 0 0 0 0.2rem rgba(29,63,141,.15); 
+  outline: none;
+}
+
+/* Validation styles */
+.form-control.is-invalid, .form-select.is-invalid{ 
+  border: 2px solid var(--error); 
+  background: var(--error-light);
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.invalid-feedback{ 
+  display: block; 
+  color: var(--error); 
+  font-size: 0.875rem; 
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
+.btn-primary{ 
+  background: var(--primary); 
+  border-color: var(--primary);
+  transition: all 0.2s;
+}
+
+.btn-primary:hover{
+  background: #152f6d;
+  border-color: #152f6d;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(29,63,141,.2);
+}
+
+.btn-success{ 
+  background: var(--accent); 
+  border-color: var(--accent); 
+  color: #fff;
+  transition: all 0.2s;
+}
+
+.btn-success:hover{
+  background: #5aab5e;
+  border-color: #5aab5e;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(108,192,112,.2);
+}
+
+.btn-outline-secondary{
+  transition: all 0.2s;
+}
+
+.btn-outline-secondary:hover{
+  transform: translateY(-1px);
+}
+
+.container .card{ 
+  border-radius:12px; 
+}
+
+.small-muted{ 
+  color:#6b7280; 
+  font-size:0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+  display: block;
+}
+
+.search-box{ 
+  background:#fff; 
+  border-radius:10px; 
+  padding:16px; 
+  box-shadow: 0 2px 8px rgba(16,24,40,.04); 
+}
+
+.panel-section{ 
+  background:#fff; 
+  padding:18px; 
+  border-radius:12px; 
+  box-shadow: 0 2px 6px rgba(16,24,40,.03); 
+}
+
+.table-small td, .table-small th{ 
+  padding:.45rem; 
+}
+
+.table{
+  margin-bottom: 0;
+}
+
+.table thead th{
+  background: #f8f9fa;
+  font-weight: 600;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.table-responsive{
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.float-right{ 
+  float:right; 
+}
+
+/* Loading and empty states */
+.text-muted.text-center{
+  padding: 2rem;
+  color: #9ca3af !important;
+}
+
+/* Card hover effects */
+.border.rounded.mb-2{
+  transition: all 0.2s;
+}
+
+.border.rounded.mb-2:hover{
+  box-shadow: 0 2px 8px rgba(16,24,40,.08);
+  transform: translateY(-1px);
+}
+
+/* Table footer */
+tfoot td{
+  background: #f8f9fa;
+  font-weight: 600;
+  border-top: 2px solid #dee2e6;
+}
+
+/* Badge styles */
+.badge {
+  padding: 0.35em 0.65em;
+  font-weight: 600;
+  font-size: 0.85em;
+}
+
+.bg-warning {
+  background-color: #ffc107 !important;
+  color: #000 !important;
+}
+
+.bg-info {
+  background-color: #0dcaf0 !important;
+  color: #000 !important;
+}
+
+.bg-success {
+  background-color: #28a745 !important;
+  color: #fff !important;
+}
+
+.bg-primary {
+  background-color: var(--primary) !important;
+  color: #fff !important;
+}
+
+/* Readonly inputs */
+input[readonly] {
+  background-color: #e9ecef !important;
+  cursor: not-allowed;
+}
+
+/* Responsive adjustments */
+@media (max-width:768px){
+  .nav-tabs .nav-link{ 
+    padding:8px 10px; 
+    font-size:0.9rem; 
+  }
+  
+  .panel-section{
+    padding: 12px;
+  }
+  
+  .table{
+    font-size: 0.875rem;
+  }
+}
+
+/* Input hints */
+input[placeholder*="*"]::placeholder,
+select[required] option[value=""]{
+  color: #9ca3af;
+}
+
+/* Better form spacing */
+.row.g-2 > *,
+.row.g-3 > *{
+  margin-bottom: 0.5rem;
+}
+
+label + .form-control,
+label + .form-select{
+  margin-top: 0.25rem;
+}
+
+/* Success messages */
+.swal2-success-circular-line-left,
+.swal2-success-circular-line-right,
+.swal2-success-fix{
+  background-color: var(--accent) !important;
+}
+
+/* Estilos para búsqueda de clientes */
+.search-result-item {
+  transition: all 0.2s;
+}
+
+.search-result-item:hover {
+  background-color: #e9ecef !important;
+  transform: translateX(5px);
+}
+
+/* Botones de acción en historial */
+.btn-sm i {
+  font-size: 14px;
+}
+
+/* Gap para botones verticales */
+.d-flex.flex-column.gap-1 {
+  gap: 0.5rem;
+}
+
+/* Mejorar visibilidad de badges */
+.badge {
+  font-size: 0.875rem;
+  padding: 0.4em 0.65em;
+}
+
+/* Estilos para modales de SweetAlert2 */
+.swal2-html-container .row {
+  text-align: left;
+}
+
+.swal2-html-container .form-label {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.swal2-html-container .form-control,
+.swal2-html-container .form-select {
+  background-color: #E9ECEF;
+  border: 1px solid #ced4da;
+  margin-bottom: 1rem;
+}
+
+/* Botón X de cierre en SweetAlert */
+.swal2-close {
+  font-size: 2em !important;
+  color: #999 !important;
+}
+
+.swal2-close:hover {
+  color: #333 !important;
+}

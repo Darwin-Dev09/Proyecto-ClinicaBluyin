@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CLÍNICA DEL BLUYIN</title>
+
+  <!-- Bootstrap CSS desde CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- SweetAlert2 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-light">
+  <header class="py-3 bg-white border-bottom">
+    <div class="container d-flex justify-content-between align-items-center">
+      <h3 id="pageTitle" class="m-0 header-title">Panel - CLÍNICA DEL BLUYIN</h3>
+      <div>
+        <button id="btnLogout" class="btn btn-outline-secondary"><i class="bi bi-box-arrow-right"></i> Cerrar
+          Sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-4">
+    <div id="tabsContainer"></div>
+    <div class="mt-4" id="panelContent"></div>
+  </main>
+
+  <!-- Bootstrap JS desde CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+  <!-- NUEVOS SCRIPTS PARA API -->
+  <script src="config.js"></script>
+  <script src="api-service.js"></script>
+  <script src="app.js"></script>
+  <script>
+  // dashboard specific: verify session
+  (function(){
+    const s = sessionStorage.getItem('clinica_tabs_session');
+    if(!s){
+      // no session -> redirect to login
+      window.location.href = 'index.html';
+      return;
+    }
+    
+    const session = JSON.parse(s);
+    
+    console.log('📊 Sesión del dashboard:', session);
+    console.log('👤 Rol detectado:', session.role);
+    
+    // CORRECCIÓN: Verificar el rol en español
+    let roleForUI = session.role; // Puede ser "administrador" o "empleado"
+    
+    console.log('🎯 Rol para UI:', roleForUI);
+    
+    // set title per role
+    const title = document.getElementById('pageTitle');
+    if(roleForUI === 'administrador'){
+      title.textContent = 'Panel Administrativo - CLÍNICA DEL BLUYIN';
+      console.log('✅ Mostrando panel de ADMINISTRADOR');
+    } else {
+      title.textContent = 'Panel de Empleado - CLÍNICA DEL BLUYIN';
+      console.log('✅ Mostrando panel de EMPLEADO');
+    }
+    
+    // CORRECCIÓN: Pasar el rol en español a la función de montaje
+    window.__clinica_mount_dashboard(roleForUI);
+    
+    // logout con setTimeout para asegurar que el botón existe
+    setTimeout(function(){
+      const btnLogout = document.getElementById('btnLogout');
+      if(btnLogout){
+        btnLogout.addEventListener('click', function(){
+          Swal.fire({
+            title: '¿Cerrar sesión?',
+            text: '¿Está seguro que desea salir del sistema?',
+            icon: 'question',
+            showCancelButton: true,
+            showCloseButton: true,
+            confirmButtonText: 'Sí, cerrar sesión',
+            cancelButtonText: 'Cancelar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              sessionStorage.clear();
+              localStorage.clear();
+              window.location.href = 'index.html';
+            }
+          });
+        });
+      }
+    }, 100);
+  })();
+</script>
+</body>
+
+</html>

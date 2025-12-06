@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CLÍNICA DEL BLUYIN</title>
+
+  <!-- Bootstrap CSS desde CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- SweetAlert2 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .role-switch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .role-label {
+      font-weight: 600;
+      color: #6c757d;
+      transition: all 0.3s;
+    }
+
+    .role-label.active {
+      color: var(--primary);
+      font-size: 1.1em;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--primary);
+      transition: .4s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked+.slider {
+      background-color: var(--accent);
+    }
+
+    input:checked+.slider:before {
+      transform: translateX(26px);
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6">
+        <div class="card card-elev p-4">
+          <h2 class="mb-3 header-title text-center">CLÍNICA DEL BLUYIN</h2>
+          <p class="text-muted text-center">Inicie sesión con su rol</p>
+
+          <form id="loginForm" class="mt-4">
+            <div class="role-switch">
+              <span class="role-label active" id="employeeLabel">👤 Empleado</span>
+              <label class="switch">
+                <input type="checkbox" id="roleSwitch">
+                <span class="slider"></span>
+              </label>
+              <span class="role-label" id="adminLabel">💼 Administrador</span>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Usuario</label>
+              <input id="login-user" class="form-control" placeholder="Usuario">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Contraseña</label>
+              <div class="input-group">
+                <input id="login-pass" type="password" class="form-control" placeholder="Contraseña">
+                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                  <i class="bi bi-eye" id="eyeIcon"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="d-grid">
+              <button class="btn btn-primary btn-lg" type="submit">Iniciar Sesión</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS desde CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+  <!-- NUEVOS SCRIPTS PARA API -->
+  <script src="config.js"></script>
+  <script src="api-service.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Role switch functionality
+    const roleSwitch = document.getElementById('roleSwitch');
+    const employeeLabel = document.getElementById('employeeLabel');
+    const adminLabel = document.getElementById('adminLabel');
+
+    roleSwitch.addEventListener('change', function () {
+      if (this.checked) {
+        employeeLabel.classList.remove('active');
+        adminLabel.classList.add('active');
+      } else {
+        adminLabel.classList.remove('active');
+        employeeLabel.classList.add('active');
+      }
+    });
+
+    // CORRECCIÓN 5: Mostrar/ocultar contraseña
+const togglePassword = document.getElementById('togglePassword');
+const passwordInput = document.getElementById('login-pass');
+const eyeIcon = document.getElementById('eyeIcon');
+
+togglePassword.addEventListener('click', function() {
+  // Alternar tipo de input
+  const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+  passwordInput.setAttribute('type', type);
+  
+  // Cambiar ícono
+  if (type === 'password') {
+    eyeIcon.classList.remove('bi-eye-slash');
+    eyeIcon.classList.add('bi-eye');
+  } else {
+    eyeIcon.classList.remove('bi-eye');
+    eyeIcon.classList.add('bi-eye-slash');
+  }
+});
+
+    // Login form submission - CON API
+document.getElementById('loginForm').onsubmit = async function(e){
+  e.preventDefault();
+  
+  const roleSwitch = document.getElementById('roleSwitch');
+  const cedula = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value.trim();
+  
+  // Limpiar validaciones anteriores
+  document.getElementById('login-user').classList.remove('is-invalid');
+  document.getElementById('login-pass').classList.remove('is-invalid');
+  
+  let isValid = true;
+  
+  // Validar cédula
+  if(!cedula || cedula.length < 3){
+    document.getElementById('login-user').classList.add('is-invalid');
+    const feedback = document.getElementById('login-user').nextElementSibling;
+    if(!feedback || !feedback.classList.contains('invalid-feedback')){
+      const div = document.createElement('div');
+      div.className = 'invalid-feedback';
+      div.textContent = 'El usuario o cédula debe tener al menos 7 caracteres';
+      document.getElementById('login-user').parentNode.appendChild(div);
+    }
+    isValid = false;
+  }
+  
+  // Validar contraseña
+  if(!password || password.length < 4){
+    document.getElementById('login-pass').classList.add('is-invalid');
+    const feedback = document.getElementById('login-pass').nextElementSibling;
+    if(!feedback || !feedback.classList.contains('invalid-feedback')){
+      const div = document.createElement('div');
+      div.className = 'invalid-feedback';
+      div.textContent = 'La contraseña debe tener al menos 6 caracteres';
+      document.getElementById('login-pass').parentNode.appendChild(div);
+    }
+    isValid = false;
+  }
+  
+  if(!isValid){
+    Swal.fire({
+      title:'Error de validación',
+      text:'Por favor corrija los campos marcados',
+      icon:'error',
+      showCloseButton:true
+    });
+    return;
+  }
+  
+  // Mostrar loading
+  Swal.fire({
+    title: 'Iniciando sesión...',
+    text: 'Por favor espere',
+    allowOutsideClick: false,
+    didOpen: () => {
+      Swal.showLoading();
+    }
+  });
+  
+  try {
+    // Llamar a la API
+    const response = await AuthService.login(cedula, password);
+    
+    console.log('✅ Respuesta del servidor:', response);
+    console.log('📋 Rol del usuario desde BD:', response.user.rol);
+    
+    // CORRECCIÓN: Obtener el rol seleccionado en español
+    const rolSeleccionado = roleSwitch.checked ? 'administrador' : 'empleado';
+    
+    console.log('🔘 Rol seleccionado en el switch:', rolSeleccionado);
+    console.log('🔍 Comparación:', {
+      rolBD: response.user.rol,
+      rolSeleccionado: rolSeleccionado,
+      coincide: response.user.rol === rolSeleccionado
+    });
+    
+    // Verificar que el rol coincida
+    if(response.user.rol !== rolSeleccionado){
+      Swal.fire({
+        title: 'Rol incorrecto',
+        html: `Este usuario tiene el rol de <strong>${response.user.rol}</strong>.<br>Pero intentaste ingresar como <strong>${rolSeleccionado}</strong>.`,
+        icon: 'error',
+        showCloseButton: true
+      });
+      return;
+    }
+    
+    // Guardar token y datos del usuario
+    localStorage.setItem('auth_token', response.token);
+    localStorage.setItem('user_data', JSON.stringify(response.user));
+    
+    // CORRECCIÓN: Guardar sesión con el rol en español tal como viene de la BD
+    sessionStorage.setItem('clinica_tabs_session', JSON.stringify({ 
+      role: response.user.rol,  // Mantener en español: "administrador" o "empleado"
+      username: response.user.nombre,
+      userId: response.user.id
+    }));
+    
+    console.log('💾 Sesión guardada:', {
+      role: response.user.rol,
+      username: response.user.nombre,
+      userId: response.user.id
+    });
+    
+    // Cerrar loading
+    Swal.close();
+    
+    // Redirigir al dashboard
+    window.location.href = 'dashboard.html';
+    
+  } catch (error) {
+    console.error('❌ Error en login:', error);
+    
+    // Mensajes específicos
+    let errorMessage = 'Error al iniciar sesión';
+    
+    if (error.message.includes('Usuario incorrecto')) {
+      errorMessage = 'El nombre de usuario ingresado no existe';
+      document.getElementById('login-user').classList.add('is-invalid');
+    } else if (error.message.includes('Cédula incorrecta')) {
+      errorMessage = 'La cédula ingresada no existe';
+      document.getElementById('login-user').classList.add('is-invalid');
+    } else if (error.message.includes('Contraseña incorrecta')) {
+      errorMessage = 'La contraseña ingresada es incorrecta';
+      document.getElementById('login-pass').classList.add('is-invalid');
+    }
+    
+    Swal.fire({
+      title: 'Error al iniciar sesión',
+      text: errorMessage,
+      icon: 'error',
+      showCloseButton: true
+    });
+  }
+};
+  </script>
+</body>
+
+</html>
